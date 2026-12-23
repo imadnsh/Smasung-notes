@@ -18,25 +18,21 @@ jobs:
   build-debug:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK 37
+      # Hosted Ubuntu runners already include Android command-line tools.
+      # Avoid setup-android@v3, which requests obsolete package "tools" by default.
+      - name: Install Android SDK packages
         run: |
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" "platform-tools"
           yes | sdkmanager --licenses
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" "platform-tools"
 
-      - name: Create debug signing keystore required by project
+      - name: Create debug signing keystore
         run: |
           keytool -genkeypair -v \
             -keystore debug.keystore \
