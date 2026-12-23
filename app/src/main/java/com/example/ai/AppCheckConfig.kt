@@ -56,42 +56,15 @@ fun configureAppCheck(context: Context, intent: Intent?) {
                 Log.d(TAG, "App Check debug secret configured from Intent extra.")
             }
 
-            val storedDebugSecret = debugStorePrefs.getString(DEBUG_SECRET_KEY, null)
-            val hasRegisteredDebugSecret = !storedDebugSecret.isNullOrBlank()
-
-            if (hasRegisteredDebugSecret || isRunningOnEmulator()) {
-                if (!hasRegisteredDebugSecret) {
-                    Log.w(TAG, "No debug token found in Intent extra or prefs on emulator.")
-                }
-                FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
-                    DebugAppCheckProviderFactory.getInstance()
-                )
-                bridgePrefs.edit()
-                    .putString(BRIDGE_KEY_ACTIVE_MODE, AppCheckActiveMode.DEBUG_TOKEN.name)
-                    .commit()
-                Log.d(TAG, "DebugAppCheckProviderFactory installed.")
-            } else {
-                // Physical device running an extracted debug APK without emulator launch extras:
-                // prefer provisioned reCAPTCHA Enterprise so Firebase AI Logic works out of the box.
-                val siteKey = resolveRecaptchaSiteKey(context)
-                if (siteKey != null) {
-                    FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
-                        RecaptchaAppCheckProviderFactory.getInstance(siteKey)
-                    )
-                    bridgePrefs.edit()
-                        .putString(BRIDGE_KEY_ACTIVE_MODE, AppCheckActiveMode.RECAPTCHA.name)
-                        .commit()
-                    Log.d(TAG, "Physical device fallback: RecaptchaAppCheckProviderFactory installed.")
-                } else {
-                    FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
-                        DebugAppCheckProviderFactory.getInstance()
-                    )
-                    bridgePrefs.edit()
-                        .putString(BRIDGE_KEY_ACTIVE_MODE, AppCheckActiveMode.DEBUG_TOKEN.name)
-                        .commit()
-                    Log.w(TAG, "No valid reCAPTCHA key; installed DebugAppCheckProviderFactory.")
-                }
-            }
+            // Debug APKs use the Debug provider on both emulators and physical devices.
+            // Firebase Console must register the generated device debug token for requests to be accepted.
+            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                DebugAppCheckProviderFactory.getInstance()
+            )
+            bridgePrefs.edit()
+                .putString(BRIDGE_KEY_ACTIVE_MODE, AppCheckActiveMode.DEBUG_TOKEN.name)
+                .commit()
+            Log.d(TAG, "DebugAppCheckProviderFactory installed for debug build.")
         } else {
             val siteKey = resolveRecaptchaSiteKey(context)
             val bridgePrefs = context.getSharedPreferences(BRIDGE_PREFS, Context.MODE_PRIVATE)
