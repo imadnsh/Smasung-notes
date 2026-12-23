@@ -1,0 +1,6 @@
+{
+  "name": "SamNotes AI",
+  "description": "Dark-mode Samsung Notes-inspired Android notebook with full Arabic RTL/LTR support, local Room persistence, vector ink canvas, native PDF Vision OCR, and Galaxy AI writing tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
